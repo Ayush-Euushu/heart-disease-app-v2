@@ -1,0 +1,91 @@
+{
+  "dataset": "updated_clean_dataset.csv",
+  "n_rows": 302,
+  "train_rows": 241,
+  "test_rows": 61,
+  "feature_columns": [
+    "age",
+    "sex",
+    "chest_pain_type",
+    "resting_blood_pressure",
+    "cholestoral",
+    "fasting_blood_sugar",
+    "rest_ecg",
+    "Max_heart_rate",
+    "exercise_induced_angina",
+    "oldpeak",
+    "slope",
+    "vessels_colored_by_flourosopy",
+    "thalassemia"
+  ],
+  "sample_input": {
+    "age": 61,
+    "sex": "Female",
+    "chest_pain_type": "Typical angina",
+    "resting_blood_pressure": 145,
+    "cholestoral": 307,
+    "fasting_blood_sugar": "Lower than 120 mg/ml",
+    "rest_ecg": "Normal",
+    "Max_heart_rate": 146,
+    "exercise_induced_angina": "Yes",
+    "oldpeak": 1.0,
+    "slope": "Flat",
+    "vessels_colored_by_flourosopy": "Zero",
+    "thalassemia": "Reversable Defect"
+  },
+  "sample_true_target": 0,
+  "models": {
+    "logreg": {
+      "filename": "logreg.joblib",
+      "size_kb": 2.4,
+      "cv_accuracy": 0.8503,
+      "cv_precision": 0.86,
+      "cv_recall": 0.8852,
+      "cv_f1": 0.8664,
+      "cv_roc_auc": 0.9282,
+      "test_accuracy": 0.8361,
+      "test_roc_auc": 0.9069,
+      "sample_prediction": 0,
+      "sample_probability": 0.2215
+    },
+    "svc": {
+      "filename": "svc.joblib",
+      "size_kb": 8.2,
+      "cv_accuracy": 0.8669,
+      "cv_precision": 0.8574,
+      "cv_recall": 0.9157,
+      "cv_f1": 0.8822,
+      "cv_roc_auc": 0.9174,
+      "test_accuracy": 0.7869,
+      "test_roc_auc": 0.8788,
+      "sample_prediction": 0,
+      "sample_probability": 0.1449
+    },
+    "random_forest": {
+      "filename": "random_forest.joblib",
+      "size_kb": 183.1,
+      "cv_accuracy": 0.8463,
+      "cv_precision": 0.8432,
+      "cv_recall": 0.8926,
+      "cv_f1": 0.8642,
+      "cv_roc_auc": 0.9156,
+      "test_accuracy": 0.8197,
+      "test_roc_auc": 0.8896,
+      "sample_prediction": 0,
+      "sample_probability": 0.1773
+    },
+    "voting": {
+      "filename": "voting.joblib",
+      "size_kb": 191.3,
+      "cv_accuracy": 0.8793,
+      "cv_precision": 0.8781,
+      "cv_recall": 0.9157,
+      "cv_f1": 0.8924,
+      "cv_roc_auc": 0.926,
+      "test_accuracy": 0.8197,
+      "test_roc_auc": 0.8983,
+      "sample_prediction": 0,
+      "sample_probability": 0.182
+    }
+  }
+}

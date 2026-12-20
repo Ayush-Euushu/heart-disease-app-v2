@@ -1,31 +1,46 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
-from typing import Dict, Any, List, Optional
-import os
-import uvicorn
 from contextlib import asynccontextmanager
-from model_service import predict_heart_disease, get_model
+from typing import Any, Dict, List, Optional
+
+from fastapi import FastAPI, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+import uvicorn
+
+from model_service import (
+    UnknownModelError,
+    compare_models,
+    get_available_models,
+    get_default_model_id,
+    get_manifest_features,
+    get_model_exports_dir,
+    get_target_polarity,
+    load_all_models,
+    predict_heart_disease,
+)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Verify model loading at startup
     try:
-        get_model()
-        print("[INFO] Model loaded successfully.")
+        models = load_all_models()
+        print(
+            f"[INFO] Loaded {len(models)} CardioScan models from {get_model_exports_dir()}: "
+            f"{list(models.keys())} (default: {get_default_model_id()})"
+        )
     except Exception as e:
-        print(f"[WARN] Failed to load model at startup: {e}")
+        print(f"[WARN] Failed to load models at startup: {e}")
     yield
 
+
 app = FastAPI(
-    title="Cardiovascular Heart Disease Prediction API",
-    description="High-precision ML prediction service based on a tuned Logistic Regression with StandardScaler Pipeline",
-    version="1.0.0",
+    title="CardioScan Heart Disease Prediction API",
+    description="Multi-model ML prediction service serving exported Scikit-learn Pipelines from model_exports/manifest.json",
+    version="3.0.0",
     lifespan=lifespan,
-    root_path="/api"
+    root_path="/api",
 )
 
-# Enable CORS for Next.js frontend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -33,6 +48,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 class HeartDiseaseInput(BaseModel):
     age: float = Field(52.0, ge=18, le=120, description="Patient age in years")
@@ -48,57 +64,163 @@ class HeartDiseaseInput(BaseModel):
     slope: Any = Field("Flat", description="Slope of the peak exercise ST segment")
     vessels_colored_by_flourosopy: Any = Field("Zero", description="Major vessels colored by fluoroscopy ('Zero' to 'Four')")
     thalassemia: Any = Field("Normal", description="Thalassemia status")
+    model_id: Optional[str] = Field(
+        default=None,
+        description="Registered ML model identifier (defaults to manifest preferred model)",
+    )
+
+
+class CompareInput(HeartDiseaseInput):
+    model_ids: Optional[List[str]] = Field(
+        default=None,
+        description="Optional subset of model IDs to compare; omits to compare all exported models",
+    )
+
+
+class ModelMetricsResponse(BaseModel):
+    cv_auc: Optional[float] = None
+    cv_acc: Optional[float] = None
+    cv_roc_acc: Optional[float] = None
+    test_auc: Optional[float] = None
+    test_acc: Optional[float] = None
+    test_f1: Optional[float] = None
+    test_prec: Optional[float] = None
+    test_rec: Optional[float] = None
+    test_roc_acc: Optional[float] = None
+
+
+class ModelInfoResponse(BaseModel):
+    id: str
+    model_id: str
+    label: str
+    name: str
+    type: str
+    classes: List[int]
+    description: Optional[str] = None
+    metrics: ModelMetricsResponse
+
+
+class ModelsListResponse(BaseModel):
+    default_model: str
+    default_model_id: str
+    features: List[str]
+    target_polarity: Dict[str, str]
+    models: List[ModelInfoResponse]
+
 
 class PredictionResponse(BaseModel):
+    model_id: str
+    model_name: str
+    model_type: str
+    classes: List[int]
     prediction: int
     status: str
     probability: float
+    probability_of_disease: float
     probability_percentage: float
     healthy_probability_percentage: float
     risk_level: str
+    metrics: ModelMetricsResponse
     summary: str
     contributing_factors: List[str]
     normalized_features: Dict[str, Any]
 
+
+class CompareResponse(BaseModel):
+    default_model: str
+    models_compared: int
+    normalized_features: Dict[str, Any]
+    results: List[PredictionResponse]
+
+
+def _unknown_model_response(err: UnknownModelError) -> JSONResponse:
+    return JSONResponse(
+        status_code=400,
+        content={
+            "detail": str(err),
+            "requested_model": err.model_id,
+            "available_models": err.available_models,
+        },
+    )
+
+
 @app.get("/")
 def root():
     return {
-        "message": "Cardiovascular Heart Disease Prediction API is running",
+        "message": "CardioScan Heart Disease Prediction API is running",
         "documentation": "/docs",
-        "version": "1.0.0"
+        "version": "3.0.0",
+        "default_model": get_default_model_id(),
     }
+
 
 @app.get("/health")
 def health_check():
     try:
-        model = get_model()
+        models = load_all_models()
         return {
             "status": "healthy",
-            "model_loaded": True,
-            "pipeline_type": str(type(model))
+            "model_loaded": len(models) > 0,
+            "models_loaded": len(models),
+            "available_models": list(models.keys()),
+            "default_model": get_default_model_id(),
+            "model_exports_dir": get_model_exports_dir(),
+            "pipeline_types": {k: type(v).__name__ for k, v in models.items()},
         }
     except Exception as e:
         return {
             "status": "degraded",
             "model_loaded": False,
-            "error": str(e)
+            "models_loaded": 0,
+            "error": str(e),
         }
+
+
+@app.get("/models", response_model=ModelsListResponse)
+def list_models(response: Response):
+    """Return all exported CardioScan models, their type, classes, and CV/test metrics."""
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    default_model = get_default_model_id()
+    return {
+        "default_model": default_model,
+        "default_model_id": default_model,
+        "features": get_manifest_features(),
+        "target_polarity": get_target_polarity(),
+        "models": get_available_models(),
+    }
+
 
 @app.post("/predict", response_model=PredictionResponse)
 def predict(payload: HeartDiseaseInput):
-    """
-    Accepts 13 clinical features and returns binary prediction (0 or 1) and disease probability.
-    """
+    """Accepts 13 clinical features and optional model_id, returning binary prediction (0 or 1) and disease probability."""
     try:
         data = payload.model_dump()
-        result = predict_heart_disease(data)
-        return result
+        selected_model_id = data.pop("model_id", None)
+        return predict_heart_disease(data, model_id=selected_model_id)
+    except UnknownModelError as e:
+        return _unknown_model_response(e)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Prediction error: {str(e)}")
 
+
+@app.post("/compare", response_model=CompareResponse)
+def compare(payload: CompareInput):
+    """Evaluate all (or a requested subset of) exported models on identical patient inputs."""
+    try:
+        data = payload.model_dump()
+        data.pop("model_id", None)
+        requested_ids = data.pop("model_ids", None)
+        return compare_models(data, model_ids=requested_ids)
+    except UnknownModelError as e:
+        return _unknown_model_response(e)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Comparison error: {str(e)}")
+
+
 @app.get("/presets")
 def get_presets():
-    """Provides sample patient profiles for testing."""
+    """Provides model-independent sample patient profiles for testing."""
     return {
         "healthy_profile": {
             "name": "Healthy Patient Profile",
@@ -116,8 +238,8 @@ def get_presets():
                 "oldpeak": 0.0,
                 "slope": "Upsloping",
                 "vessels_colored_by_flourosopy": "Zero",
-                "thalassemia": "Normal"
-            }
+                "thalassemia": "Normal",
+            },
         },
         "moderate_risk": {
             "name": "Moderate Risk Profile",
@@ -135,8 +257,8 @@ def get_presets():
                 "oldpeak": 1.2,
                 "slope": "Flat",
                 "vessels_colored_by_flourosopy": "One",
-                "thalassemia": "Normal"
-            }
+                "thalassemia": "Normal",
+            },
         },
         "high_risk_profile": {
             "name": "High Risk Patient Profile",
@@ -154,10 +276,11 @@ def get_presets():
                 "oldpeak": 2.8,
                 "slope": "Downsloping",
                 "vessels_colored_by_flourosopy": "Three",
-                "thalassemia": "Reversable Defect"
-            }
-        }
+                "thalassemia": "Reversable Defect",
+            },
+        },
     }
+
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)

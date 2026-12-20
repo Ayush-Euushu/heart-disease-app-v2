@@ -1,0 +1,192 @@
+{
+  "dataset": "updated_clean_dataset.csv",
+  "target_polarity": {
+    "0": "Healthy",
+    "1": "Heart Disease / Ischemic Risk"
+  },
+  "features": [
+    "age",
+    "sex",
+    "chest_pain_type",
+    "resting_blood_pressure",
+    "cholestoral",
+    "fasting_blood_sugar",
+    "rest_ecg",
+    "Max_heart_rate",
+    "exercise_induced_angina",
+    "oldpeak",
+    "slope",
+    "vessels_colored_by_flourosopy",
+    "thalassemia"
+  ],
+  "num_cols": [
+    "age",
+    "resting_blood_pressure",
+    "cholestoral",
+    "Max_heart_rate",
+    "oldpeak"
+  ],
+  "cat_cols": [
+    "sex",
+    "chest_pain_type",
+    "fasting_blood_sugar",
+    "rest_ecg",
+    "exercise_induced_angina",
+    "slope",
+    "vessels_colored_by_flourosopy",
+    "thalassemia"
+  ],
+  "exported_models": {
+    "adaboost": {
+      "file": "model_exports/adaboost.joblib",
+      "type": "individual",
+      "classes": [
+        0,
+        1
+      ],
+      "positive_class_meaning": "1 = Heart Disease / Ischemic Risk, 0 = Healthy",
+      "sample_prob_disease": 0.3807,
+      "sample_pred": 0
+    },
+    "complement_nb": {
+      "file": "model_exports/complement_nb.joblib",
+      "type": "individual",
+      "classes": [
+        0,
+        1
+      ],
+      "positive_class_meaning": "1 = Heart Disease / Ischemic Risk, 0 = Healthy",
+      "sample_prob_disease": 0.1137,
+      "sample_pred": 0
+    },
+    "bernoulli_nb": {
+      "file": "model_exports/bernoulli_nb.joblib",
+      "type": "individual",
+      "classes": [
+        0,
+        1
+      ],
+      "positive_class_meaning": "1 = Heart Disease / Ischemic Risk, 0 = Healthy",
+      "sample_prob_disease": 0.004,
+      "sample_pred": 0
+    },
+    "extra_trees": {
+      "file": "model_exports/extra_trees.joblib",
+      "type": "individual",
+      "classes": [
+        0,
+        1
+      ],
+      "positive_class_meaning": "1 = Heart Disease / Ischemic Risk, 0 = Healthy",
+      "sample_prob_disease": 0.1989,
+      "sample_pred": 0
+    },
+    "rf": {
+      "file": "model_exports/rf.joblib",
+      "type": "individual",
+      "classes": [
+        0,
+        1
+      ],
+      "positive_class_meaning": "1 = Heart Disease / Ischemic Risk, 0 = Healthy",
+      "sample_prob_disease": 0.2407,
+      "sample_pred": 0
+    },
+    "voting": {
+      "file": "model_exports/voting.joblib",
+      "type": "ensemble",
+      "classes": [
+        0,
+        1
+      ],
+      "positive_class_meaning": "1 = Heart Disease / Ischemic Risk, 0 = Healthy",
+      "sample_prob_disease": 0.1502,
+      "sample_pred": 0
+    },
+    "pruned_voting": {
+      "file": "model_exports/pruned_voting.joblib",
+      "type": "ensemble",
+      "classes": [
+        0,
+        1
+      ],
+      "positive_class_meaning": "1 = Heart Disease / Ischemic Risk, 0 = Healthy",
+      "sample_prob_disease": 0.2634,
+      "sample_pred": 0
+    }
+  },
+  "metrics_table": [
+    {
+      "model": "adaboost",
+      "cv_acc": 0.8505,
+      "cv_auc": 0.9237,
+      "cv_roc_acc": 0.8871,
+      "test_acc": 0.7705,
+      "test_prec": 0.7188,
+      "test_rec": 0.8214,
+      "test_f1": 0.7667,
+      "test_auc": 0.8588,
+      "test_roc_acc": 0.8146
+    },
+    {
+      "model": "complement_nb",
+      "cv_acc": 0.817,
+      "cv_auc": 0.9201,
+      "cv_roc_acc": 0.8686,
+      "test_acc": 0.8197,
+      "test_prec": 0.8148,
+      "test_rec": 0.7857,
+      "test_f1": 0.8,
+      "test_auc": 0.9069,
+      "test_roc_acc": 0.8633
+    },
+    {
+      "model": "bernoulli_nb",
+      "cv_acc": 0.8421,
+      "cv_auc": 0.9174,
+      "cv_roc_acc": 0.8797,
+      "test_acc": 0.8197,
+      "test_prec": 0.7931,
+      "test_rec": 0.8214,
+      "test_f1": 0.807,
+      "test_auc": 0.9177,
+      "test_roc_acc": 0.8687
+    },
+    {
+      "model": "extra_trees",
+      "cv_acc": 0.8297,
+      "cv_auc": 0.917,
+      "cv_roc_acc": 0.8733,
+      "test_acc": 0.8197,
+      "test_prec": 0.7931,
+      "test_rec": 0.8214,
+      "test_f1": 0.807,
+      "test_auc": 0.8885,
+      "test_roc_acc": 0.8541
+    },
+    {
+      "model": "voting",
+      "cv_acc": 0.8504,
+      "cv_auc": 0.9161,
+      "cv_roc_acc": 0.8832,
+      "test_acc": 0.8525,
+      "test_prec": 0.8519,
+      "test_rec": 0.8214,
+      "test_f1": 0.8364,
+      "test_auc": 0.8961,
+      "test_roc_acc": 0.8743
+    },
+    {
+      "model": "rf",
+      "cv_acc": 0.8422,
+      "cv_auc": 0.9157,
+      "cv_roc_acc": 0.8789,
+      "test_acc": 0.7705,
+      "test_prec": 0.75,
+      "test_rec": 0.75,
+      "test_f1": 0.75,
+      "test_auc": 0.8918,
+      "test_roc_acc": 0.8311
+    }
+  ]
+}
