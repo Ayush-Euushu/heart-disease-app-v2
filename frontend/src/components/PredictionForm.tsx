@@ -2,8 +2,15 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HeartDiseaseInput } from '../types/prediction';
+import { HeartDiseaseInput, ModelInfo } from '../types/prediction';
 import { MedicalScanningLoader } from './MedicalScanningLoader';
+import {
+  findModelById,
+  formatDecimal,
+  formatPercent,
+  getPrimaryAccuracyMetric,
+  normalizeModelId,
+} from '../lib/modelMetrics';
 import {
   User,
   Heart,
@@ -26,11 +33,16 @@ import {
   Crosshair,
   Layers,
   HeartCrack,
-  Check
+  Check,
+  Cpu
 } from 'lucide-react';
 
 interface PredictionFormProps {
   formData: HeartDiseaseInput;
+  models: ModelInfo[];
+  defaultModelId?: string;
+  selectedModel: string;
+  onModelChange: (modelId: string) => void;
   onChange: (field: keyof HeartDiseaseInput, value: any) => void;
   onSubmit: (e: React.FormEvent) => void;
   loading: boolean;
@@ -123,10 +135,24 @@ const FEATURE_EXPLANATIONS: Record<
 
 export const PredictionForm: React.FC<PredictionFormProps> = ({
   formData,
+  models,
+  defaultModelId,
+  selectedModel,
+  onModelChange,
   onChange,
   onSubmit,
   loading
 }) => {
+  const [modelFilter, setModelFilter] = useState<'all' | 'ensemble' | 'individual'>('all');
+  const selectedModelInfo = findModelById(models, selectedModel);
+  const primaryAccuracy = getPrimaryAccuracyMetric(selectedModelInfo);
+  const ensembleCount = models.filter((m) => m.type === 'ensemble').length;
+  const individualCount = models.filter((m) => m.type !== 'ensemble').length;
+  const filteredModels = models.filter((m) => {
+    if (modelFilter === 'all') return true;
+    if (modelFilter === 'ensemble') return m.type === 'ensemble';
+    return m.type !== 'ensemble';
+  });
   // Wizard state: Step 1 to 4
   const [currentStep, setCurrentStep] = useState<number>(1);
   // View mode: 'wizard' vs 'all'
@@ -199,7 +225,7 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
             </div>
             <label
               htmlFor={field}
-              className="text-xs font-bold text-slate-800 tracking-tight cursor-pointer hover:text-blue-600 transition"
+              className="text-xs font-bold text-slate-800 dark:text-slate-200 tracking-tight cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition"
               onClick={() => setActiveTooltip(isTooltipOpen ? null : field)}
             >
               {isPatientMode ? info.plainTitle : clinicalLabel}
@@ -207,14 +233,14 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveTooltip(isTooltipOpen ? null : field)}
-              className="text-slate-400 hover:text-blue-600 transition p-0.5 rounded-full"
+              className="text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition p-0.5 rounded-full"
               title="Click for plain-English explanation"
             >
               <HelpCircle className="w-3.5 h-3.5" />
             </button>
           </div>
           {unitBadge && (
-            <span className="text-[10px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] font-medium text-slate-400 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
               {unitBadge}
             </span>
           )}
@@ -267,16 +293,16 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h2 className="text-sm font-bold text-slate-900 tracking-tight">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                 13-Biomarker Diagnostic Evaluation
               </h2>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 text-[10px] font-bold">
                 13/13 Calibrated
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-light">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-light">
               {viewMode === 'wizard'
-                ? `Step ${currentStep} of 4 &bull; ${steps[currentStep - 1].title}`
+                ? `Step ${currentStep} of 4 • ${steps[currentStep - 1].title}`
                 : 'All-in-One Comprehensive Clinical Dashboard'}
             </p>
           </div>
@@ -290,23 +316,23 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
             onClick={() => setIsPatientMode(!isPatientMode)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
               isPatientMode
-                ? 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-300 text-blue-700 shadow-xs'
-                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                ? 'bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/60 dark:to-indigo-950/60 border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300 shadow-xs'
+                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-blue-600 animate-spin-slow" />
+            <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 animate-spin-slow" />
             <span>{isPatientMode ? 'Plain English (Active)' : 'Clinical Mode'}</span>
           </button>
 
           {/* Wizard vs All-in-One Toggle */}
-          <div className="inline-flex rounded-xl p-0.5 bg-slate-100 border border-slate-200 text-xs">
+          <div className="inline-flex rounded-xl p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
             <button
               type="button"
               onClick={() => setViewMode('wizard')}
               className={`px-3 py-1 rounded-lg font-medium transition cursor-pointer ${
                 viewMode === 'wizard'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
               Step Wizard
@@ -316,13 +342,207 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
               onClick={() => setViewMode('all')}
               className={`px-3 py-1 rounded-lg font-medium transition cursor-pointer ${
                 viewMode === 'all'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
               All Inputs
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* ML Model Selector Control */}
+      <div className="bg-white/95 dark:bg-slate-900/95 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 flex items-center justify-center border border-indigo-200/80 dark:border-indigo-800/70 shrink-0">
+              <Cpu className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                Select Predictive ML Model
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-light">
+                {selectedModelInfo?.description || 'Choose which exported CardioScan pipeline evaluates this patient'}
+              </p>
+            </div>
+          </div>
+
+          {selectedModelInfo && (
+            <div className="inline-flex flex-wrap items-center gap-2 self-start lg:self-auto px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-mono shadow-2xs border border-slate-800 dark:border-slate-700">
+              <span className="text-cyan-300 font-semibold">{selectedModelInfo.id || selectedModelInfo.model_id}</span>
+              <span className="text-slate-500">&bull;</span>
+              <span className="uppercase text-[10px] text-indigo-200">{selectedModelInfo.type}</span>
+              <span className="text-slate-500">&bull;</span>
+              <span>AUC {formatDecimal(selectedModelInfo.metrics?.cv_auc)}</span>
+              <span className="text-slate-500">&bull;</span>
+              <span>Acc {formatPercent(selectedModelInfo.metrics?.cv_acc)}</span>
+              <span className="text-slate-500">&bull;</span>
+              <span>ROC-Acc {formatPercent(selectedModelInfo.metrics?.cv_roc_acc)}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Active Model Accuracy Meter (strictly bound to /api/models by normalized id) */}
+        {selectedModelInfo && (
+          <div className="rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                  {primaryAccuracy.label}
+                </span>
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  model_id: {selectedModelInfo.id || selectedModelInfo.model_id}
+                </span>
+              </div>
+              <span className="text-xs font-mono font-bold text-blue-700 dark:text-blue-300">
+                {primaryAccuracy.percent !== null
+                  ? `${primaryAccuracy.percent.toFixed(2)}%`
+                  : 'N/A (not in manifest)'}
+              </span>
+            </div>
+            <div
+              className="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-700/80 overflow-hidden"
+              role="progressbar"
+              aria-label={`${primaryAccuracy.label} for ${selectedModelInfo.id || selectedModelInfo.model_id}`}
+              aria-valuenow={primaryAccuracy.percent ?? 0}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  primaryAccuracy.percent !== null
+                    ? 'bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500 dark:from-blue-500 dark:via-indigo-400 dark:to-cyan-400'
+                    : 'bg-slate-400/40'
+                }`}
+                style={{ width: `${primaryAccuracy.percent ?? 0}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Filter Chips: All / Ensembles / Individual */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter models by category">
+            {[
+              { key: 'all' as const, label: 'All', count: models.length },
+              { key: 'ensemble' as const, label: 'Ensembles', count: ensembleCount },
+              { key: 'individual' as const, label: 'Individual', count: individualCount }
+            ].map((chip) => {
+              const active = modelFilter === chip.key;
+              return (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={() => setModelFilter(chip.key)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                    active
+                      ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-500 shadow-2xs'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <span>{chip.label}</span>
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                      active ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {chip.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+            Showing {filteredModels.length} of {models.length} exported models
+          </span>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-label="Select machine learning model"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5"
+        >
+          {filteredModels.map((model) => {
+            const id = model.id || model.model_id;
+            const isSelected = normalizeModelId(id) === normalizeModelId(selectedModel);
+            const isDefault = defaultModelId ? normalizeModelId(id) === normalizeModelId(defaultModelId) : false;
+            const isEnsemble = model.type === 'ensemble';
+            const hasMetrics =
+              model.metrics?.cv_auc != null ||
+              model.metrics?.cv_acc != null ||
+              model.metrics?.cv_roc_acc != null;
+
+            return (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                disabled={loading}
+                onClick={() => onModelChange(id)}
+                className={`text-left p-3.5 rounded-2xl border transition-all duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex flex-col justify-between ${
+                  isSelected
+                    ? 'bg-gradient-to-br from-blue-50 via-indigo-50/70 to-white dark:from-blue-950/55 dark:via-indigo-950/35 dark:to-slate-900 border-blue-500 ring-2 ring-blue-500/20 shadow-xs'
+                    : 'bg-slate-50/60 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-1.5 mb-1.5 flex-wrap">
+                    <span className="text-[10px] font-mono tracking-tight text-slate-500 dark:text-slate-400">
+                      {id}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <span
+                        className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${
+                          isEnsemble
+                            ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800'
+                            : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600'
+                        }`}
+                      >
+                        {isEnsemble ? 'Ensemble' : 'Individual'}
+                      </span>
+                      {isDefault && (
+                        <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                          Default
+                        </span>
+                      )}
+                      {isSelected && (
+                        <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center">
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                    {model.label || model.name}
+                  </div>
+                </div>
+
+                {hasMetrics ? (
+                  <div className="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 grid grid-cols-3 gap-1 text-[10px] font-mono">
+                    <div>
+                      <span className="block text-slate-400 dark:text-slate-500 text-[9px] uppercase">CV AUC</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">{formatDecimal(model.metrics?.cv_auc)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-slate-400 dark:text-slate-500 text-[9px] uppercase">CV Acc</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">{formatPercent(model.metrics?.cv_acc)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-slate-400 dark:text-slate-500 text-[9px] uppercase">ROC-Acc</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">{formatPercent(model.metrics?.cv_roc_acc)}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 text-[10px] text-slate-400 dark:text-slate-500 italic font-mono">
+                    CV metrics not listed in manifest
+                  </div>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -342,10 +562,10 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
                   onClick={() => setCurrentStep(s.id)}
                   className={`flex items-center space-x-2.5 p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? 'bg-gradient-to-br from-blue-50/90 via-indigo-50/50 to-white border-blue-400 text-blue-950 ring-2 ring-blue-500/20 shadow-xs'
+                      ? 'bg-gradient-to-br from-blue-50/90 via-indigo-50/50 to-white dark:from-blue-950/50 dark:via-indigo-950/30 dark:to-slate-900 border-blue-400 dark:border-blue-500 text-blue-950 dark:text-blue-100 ring-2 ring-blue-500/20 shadow-xs'
                       : isPast
-                      ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                      : 'bg-slate-50/60 border-slate-200/60 text-slate-400 hover:text-slate-600'
+                      ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      : 'bg-slate-50/60 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
                   }`}
                 >
                   <div
@@ -353,15 +573,15 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
                       isActive
                         ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white'
                         : isPast
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-slate-200 text-slate-500'
+                        ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                     }`}
                   >
-                    {isPast ? <Check className="w-4 h-4 text-emerald-700 stroke-[3]" /> : <Icon className="w-4 h-4" />}
+                    {isPast ? <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-300 stroke-[3]" /> : <Icon className="w-4 h-4" />}
                   </div>
                   <div className="overflow-hidden">
                     <span className="block text-xs font-bold truncate">{s.title}</span>
-                    <span className="block text-[10px] text-slate-400 truncate font-light">
+                    <span className="block text-[10px] text-slate-400 dark:text-slate-500 truncate font-light">
                       {s.subtitle}
                     </span>
                   </div>
@@ -371,7 +591,7 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
           </div>
 
           {/* Visual progress bar with animated gradient */}
-          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden p-0.5">
+          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden p-0.5">
             <motion.div
               className="bg-gradient-to-r from-blue-500 via-indigo-500 to-rose-500 h-full rounded-full"
               initial={false}
@@ -383,7 +603,10 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
       )}
 
       {/* Engaging Pulse / Laser Scanning Loader Component */}
-      <MedicalScanningLoader isLoading={loading} />
+      <MedicalScanningLoader
+        isLoading={loading}
+        modelName={selectedModelInfo?.label || selectedModelInfo?.name || 'CardioScan Pipeline'}
+      />
 
       {/* Form Content: Step Wizard or All Grid */}
       <div className={`transition-opacity duration-200 ${loading ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
@@ -930,7 +1153,7 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({
           {loading ? (
             <>
               <div className="w-5 h-5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-              <span>Executing Logistic Regression Inference...</span>
+              <span>Executing {selectedModelInfo?.name || 'ML'} Inference...</span>
             </>
           ) : (
             <>

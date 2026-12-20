@@ -30,26 +30,26 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({
   const colors = {
     Low: {
       stroke: 'url(#emerald-gradient)',
-      text: 'text-emerald-600',
-      badgeBg: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+      text: 'text-emerald-600 dark:text-emerald-400',
+      badgeBg: 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/80 text-emerald-800 dark:text-emerald-300',
       glow: 'rgba(16, 185, 129, 0.15)',
-      needle: '#059669',
+      needle: '#10b981',
       label: 'Low Cardiovascular Risk'
     },
     Moderate: {
       stroke: 'url(#amber-gradient)',
-      text: 'text-amber-600',
-      badgeBg: 'bg-amber-50 border-amber-200 text-amber-800',
+      text: 'text-amber-600 dark:text-amber-400',
+      badgeBg: 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/80 text-amber-800 dark:text-amber-300',
       glow: 'rgba(245, 158, 11, 0.15)',
-      needle: '#d97706',
+      needle: '#f59e0b',
       label: 'Moderate Cardiovascular Risk'
     },
     High: {
       stroke: 'url(#rose-gradient)',
-      text: 'text-rose-600',
-      badgeBg: 'bg-rose-50 border-rose-200 text-rose-800',
+      text: 'text-rose-600 dark:text-rose-400',
+      badgeBg: 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-300',
       glow: 'rgba(225, 29, 72, 0.18)',
-      needle: '#e11d48',
+      needle: '#f43f5e',
       label: 'High Cardiovascular Risk'
     }
   }[riskLevel];
@@ -76,8 +76,8 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({
         >
           <defs>
             <linearGradient id="track-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#e2e8f0" />
-              <stop offset="100%" stopColor="#cbd5e1" />
+              <stop offset="0%" style={{ stopColor: 'var(--chart-track)' }} />
+              <stop offset="100%" style={{ stopColor: 'var(--chart-track-end)' }} />
             </linearGradient>
 
             <linearGradient id="emerald-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -117,7 +117,7 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({
             y1="34"
             x2="85"
             y2="42"
-            stroke="#94a3b8"
+            stroke="var(--chart-tick)"
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -127,7 +127,7 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({
             y1="34"
             x2="135"
             y2="42"
-            stroke="#94a3b8"
+            stroke="var(--chart-tick)"
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -159,18 +159,18 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({
 
           {/* Center Pivot circles (non-animated, always on top) */}
           <g>
-            <circle cx={center} cy={center} r="7" fill="#ffffff" stroke="#94a3b8" strokeWidth="2" />
+            <circle cx={center} cy={center} r="7" fill="var(--surface)" stroke="var(--chart-tick)" strokeWidth="2" />
             <circle cx={center} cy={center} r="3.5" fill={colors.needle} />
           </g>
 
           {/* Scale range labels */}
-          <text x="14" y="128" fill="#94a3b8" fontSize="9" fontWeight="500" fontFamily="sans-serif">
+          <text x="14" y="128" fill="var(--chart-tick)" fontSize="9" fontWeight="500" fontFamily="sans-serif">
             0% Low
           </text>
-          <text x="110" y="14" fill="#94a3b8" fontSize="8" fontWeight="500" textAnchor="middle" fontFamily="sans-serif">
+          <text x="110" y="14" fill="var(--chart-tick)" fontSize="8" fontWeight="500" textAnchor="middle" fontFamily="sans-serif">
             50% Cutoff
           </text>
-          <text x="206" y="128" fill="#94a3b8" fontSize="9" fontWeight="500" textAnchor="end" fontFamily="sans-serif">
+          <text x="206" y="128" fill="var(--chart-tick)" fontSize="9" fontWeight="500" textAnchor="end" fontFamily="sans-serif">
             100% Critical
           </text>
         </svg>
@@ -190,7 +190,7 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({
           </span>
           <span className={`text-lg font-light ml-0.5 ${colors.text}`}>%</span>
         </div>
-        <span className="text-[10px] text-slate-400 uppercase tracking-widest font-medium">
+        <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-widest font-medium">
           Disease Probability
         </span>
       </motion.div>
@@ -202,8 +202,8 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({
         >
           {riskLevel} Risk Profile
         </span>
-        <span className="text-xs text-slate-500 font-light">
-          Healthy Perfusion Confidence: <strong className="font-medium text-slate-700">{healthyPercentage}%</strong>
+        <span className="text-xs text-slate-500 dark:text-slate-400 font-light">
+          Healthy Perfusion Confidence: <strong className="font-medium text-slate-700 dark:text-slate-200">{healthyPercentage}%</strong>
         </span>
       </div>
     </div>

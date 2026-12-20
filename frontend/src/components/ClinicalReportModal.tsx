@@ -190,7 +190,7 @@ export const ClinicalReportModal: React.FC<ClinicalReportModalProps> = ({
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400 font-mono mt-2">
-                  Model: Tuned Logistic Regression &bull; Cleveland Clinic Foundation Protocol
+                  Model: {result.model_name} ({result.model_id}) &bull; Cleveland Clinic Foundation Protocol
                 </p>
               </div>
 
@@ -351,7 +351,7 @@ export const ClinicalReportModal: React.FC<ClinicalReportModalProps> = ({
             {/* Disclaimer & Physician Hand-off Signoff */}
             <div className="pt-4 border-t border-slate-200 text-[10px] text-slate-400 space-y-2 leading-relaxed">
               <p>
-                <strong>Notice of Algorithmic Clinical Decision Support:</strong> This automated risk report was produced via a tuned Logistic Regression Scikit-Learn Pipeline trained on the Cleveland Clinic Cardiovascular Dataset. This model serves as an informational diagnostic adjunct and does not constitute a definitive medical diagnosis. Clinical correlation by a licensed physician is mandatory.
+                <strong>Notice of Algorithmic Clinical Decision Support:</strong> This automated risk report was produced via the {result.model_name} ({result.model_id}) Scikit-Learn Pipeline trained on the Cleveland Clinic Cardiovascular Dataset. This model serves as an informational diagnostic adjunct and does not constitute a definitive medical diagnosis. Clinical correlation by a licensed physician is mandatory.
               </p>
               <div className="flex justify-between items-end pt-6 print:pt-10">
                 <div className="border-t border-slate-300 w-48 text-center text-slate-500 pt-1">

@@ -6,17 +6,21 @@ import { Heart, Activity, Shield, Sparkles, Cpu, CheckCircle } from 'lucide-reac
 
 interface MedicalScanningLoaderProps {
   isLoading: boolean;
+  modelName?: string;
 }
 
-const STEPS = [
-  'Acquiring 13 patient hemodynamic & diagnostic biomarkers...',
-  'Standardizing features via Cleveland Clinic StandardScaler...',
-  'Evaluating Logistic Regression class probability vectors...',
-  'Synthesizing clinical risk pathways & patient summary...'
-];
-
-export const MedicalScanningLoader: React.FC<MedicalScanningLoaderProps> = ({ isLoading }) => {
+export const MedicalScanningLoader: React.FC<MedicalScanningLoaderProps> = ({
+  isLoading,
+  modelName = 'Logistic Regression'
+}) => {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+
+  const steps = [
+    'Acquiring 13 patient hemodynamic & diagnostic biomarkers...',
+    'Standardizing features via Cleveland Clinic ColumnTransformer...',
+    `Evaluating ${modelName} class probability vectors...`,
+    'Synthesizing clinical risk pathways & patient summary...'
+  ];
 
   useEffect(() => {
     if (!isLoading) {
@@ -25,11 +29,11 @@ export const MedicalScanningLoader: React.FC<MedicalScanningLoaderProps> = ({ is
     }
 
     const interval = setInterval(() => {
-      setCurrentStepIndex((prev) => (prev < STEPS.length - 1 ? prev + 1 : prev));
+      setCurrentStepIndex((prev) => (prev < steps.length - 1 ? prev + 1 : prev));
     }, 450);
 
     return () => clearInterval(interval);
-  }, [isLoading]);
+  }, [isLoading, steps.length]);
 
   if (!isLoading) return null;
 
@@ -69,7 +73,7 @@ export const MedicalScanningLoader: React.FC<MedicalScanningLoaderProps> = ({ is
                 Live Clinical Inference
               </span>
               <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
-                Tuned Logistic Regression
+                {modelName}
               </span>
             </div>
 
@@ -89,7 +93,7 @@ export const MedicalScanningLoader: React.FC<MedicalScanningLoaderProps> = ({ is
                   transition={{ duration: 0.2 }}
                   className="font-medium text-cyan-100"
                 >
-                  {STEPS[currentStepIndex]}
+                  {steps[currentStepIndex]}
                 </motion.span>
               </AnimatePresence>
             </div>
@@ -98,7 +102,7 @@ export const MedicalScanningLoader: React.FC<MedicalScanningLoaderProps> = ({ is
 
         {/* Progress Dots Indicator */}
         <div className="flex items-center space-x-1.5 self-center sm:self-auto shrink-0 bg-slate-950/50 px-3.5 py-2 rounded-xl border border-slate-800/80">
-          {STEPS.map((_, idx) => (
+          {steps.map((_, idx) => (
             <span
               key={idx}
               className={`h-2 rounded-full transition-all duration-300 ${
