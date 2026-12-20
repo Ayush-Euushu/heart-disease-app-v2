@@ -57,8 +57,8 @@ export const PRESETS: Record<
     icon: UserCheck,
     iconBg: 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 ring-2 ring-emerald-200 dark:ring-emerald-800/70',
     gradientBg:
-      'bg-gradient-to-br from-emerald-50/90 via-teal-50/50 to-white dark:from-emerald-950/35 dark:via-slate-900/90 dark:to-slate-900 hover:from-emerald-100/90 hover:via-teal-50/70 hover:to-emerald-50/50 dark:hover:from-emerald-950/50 dark:hover:to-slate-800/90 border-emerald-200/90 dark:border-emerald-900/60 hover:border-emerald-400 dark:hover:border-emerald-600',
-    activeBorder: 'ring-2 ring-emerald-500 border-emerald-500 from-emerald-100/80 via-teal-50 to-emerald-50 dark:from-emerald-950/60 dark:via-slate-900 dark:to-slate-900 shadow-md shadow-emerald-500/10',
+      'bg-gradient-to-br from-emerald-50/90 via-teal-50/50 to-white hover:from-emerald-100/90 hover:via-teal-50/70 hover:to-emerald-50/50 dark:bg-none dark:bg-slate-900/90 dark:hover:bg-slate-800/95 border-emerald-200/90 dark:border-emerald-900/60 hover:border-emerald-400 dark:hover:border-emerald-500/70',
+    activeBorder: 'ring-2 ring-emerald-500 border-emerald-500 bg-gradient-to-br from-emerald-100/80 via-teal-50 to-emerald-50 dark:bg-none dark:bg-slate-800/95 shadow-md shadow-emerald-500/10',
     textColor: 'text-emerald-950 dark:text-emerald-200',
     glowColor: 'rgba(16, 185, 129, 0.2)',
     data: {
@@ -92,8 +92,8 @@ export const PRESETS: Record<
     icon: Sparkles,
     iconBg: 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 ring-2 ring-amber-200 dark:ring-amber-800/70',
     gradientBg:
-      'bg-gradient-to-br from-amber-50/90 via-orange-50/50 to-white dark:from-amber-950/35 dark:via-slate-900/90 dark:to-slate-900 hover:from-amber-100/90 hover:via-orange-50/70 hover:to-amber-50/50 dark:hover:from-amber-950/50 dark:hover:to-slate-800/90 border-amber-200/90 dark:border-amber-900/60 hover:border-amber-400 dark:hover:border-amber-600',
-    activeBorder: 'ring-2 ring-amber-500 border-amber-500 from-amber-100/80 via-orange-50 to-amber-50 dark:from-amber-950/60 dark:via-slate-900 dark:to-slate-900 shadow-md shadow-amber-500/10',
+      'bg-gradient-to-br from-amber-50/90 via-orange-50/50 to-white hover:from-amber-100/90 hover:via-orange-50/70 hover:to-amber-50/50 dark:bg-none dark:bg-slate-900/90 dark:hover:bg-slate-800/95 border-amber-200/90 dark:border-amber-900/60 hover:border-amber-400 dark:hover:border-amber-500/70',
+    activeBorder: 'ring-2 ring-amber-500 border-amber-500 bg-gradient-to-br from-amber-100/80 via-orange-50 to-amber-50 dark:bg-none dark:bg-slate-800/95 shadow-md shadow-amber-500/10',
     textColor: 'text-amber-950 dark:text-amber-200',
     glowColor: 'rgba(245, 158, 11, 0.2)',
     data: {
@@ -127,8 +127,8 @@ export const PRESETS: Record<
     icon: AlertOctagon,
     iconBg: 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 ring-2 ring-rose-200 dark:ring-rose-800/70',
     gradientBg:
-      'bg-gradient-to-br from-rose-50/90 via-purple-50/40 to-white dark:from-rose-950/35 dark:via-slate-900/90 dark:to-slate-900 hover:from-rose-100/90 hover:via-purple-50/60 hover:to-rose-50/50 dark:hover:from-rose-950/50 dark:hover:to-slate-800/90 border-rose-200/90 dark:border-rose-900/60 hover:border-rose-400 dark:hover:border-rose-600',
-    activeBorder: 'ring-2 ring-rose-500 border-rose-500 from-rose-100/80 via-purple-50 to-rose-50 dark:from-rose-950/60 dark:via-slate-900 dark:to-slate-900 shadow-md shadow-rose-500/15',
+      'bg-gradient-to-br from-rose-50/90 via-purple-50/40 to-white hover:from-rose-100/90 hover:via-purple-50/60 hover:to-rose-50/50 dark:bg-none dark:bg-slate-900/90 dark:hover:bg-slate-800/95 border-rose-200/90 dark:border-rose-900/60 hover:border-rose-400 dark:hover:border-rose-500/70',
+    activeBorder: 'ring-2 ring-rose-500 border-rose-500 bg-gradient-to-br from-rose-100/80 via-purple-50 to-rose-50 dark:bg-none dark:bg-slate-800/95 shadow-md shadow-rose-500/15',
     textColor: 'text-rose-950 dark:text-rose-200',
     glowColor: 'rgba(225, 29, 72, 0.25)',
     data: {
@@ -214,17 +214,17 @@ export const PresetSelector: React.FC<PresetSelectorProps> = ({
               whileHover={{ y: -4, scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => handleSelect(key, item.data)}
-              className={`relative flex flex-col justify-between text-left p-4.5 rounded-2xl border transition-all duration-200 shadow-2xs hover:shadow-md cursor-pointer overflow-hidden ${
+              className={`group relative flex flex-col justify-between text-left p-4.5 rounded-2xl border transition-all duration-200 shadow-2xs hover:shadow-md cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
                 isSelected ? item.activeBorder : item.gradientBg
               }`}
             >
               {/* Corner soft glow */}
               <div
-                className="absolute top-0 right-0 w-24 h-24 rounded-full blur-xl pointer-events-none opacity-60"
+                className="absolute top-0 right-0 z-0 w-24 h-24 rounded-full blur-xl pointer-events-none opacity-60 dark:opacity-15"
                 style={{ backgroundColor: item.glowColor }}
               />
 
-              <div className="relative">
+              <div className="relative z-10">
                 {/* Top badges bar */}
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-[11px] font-bold tracking-tight px-2.5 py-0.5 rounded-lg bg-white/95 dark:bg-slate-800/95 text-slate-800 dark:text-slate-200 shadow-2xs border border-slate-200/60 dark:border-slate-700/70">
@@ -244,20 +244,20 @@ export const PresetSelector: React.FC<PresetSelectorProps> = ({
                     <span className={`text-sm font-bold tracking-tight block ${item.textColor}`}>
                       {item.title}
                     </span>
-                    <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-300 group-focus-visible:text-slate-700 dark:group-focus-visible:text-slate-300 uppercase tracking-wider transition-colors">
                       Verified Benchmark
                     </span>
                   </div>
                 </div>
 
                 {/* Subtitle summary */}
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed font-light mb-3.5 line-clamp-2">
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 group-hover:text-slate-800 dark:group-hover:text-slate-200 group-focus-visible:text-slate-800 dark:group-focus-visible:text-slate-200 leading-relaxed font-light mb-3.5 line-clamp-2 transition-colors">
                   {item.subtitle}
                 </p>
               </div>
 
               {/* Biomarker pill tags with intuitive mini-icons */}
-              <div className="relative pt-3 border-t border-slate-200/50 dark:border-slate-800 flex flex-wrap gap-1.5 items-center justify-between">
+              <div className="relative z-10 pt-3 border-t border-slate-200/50 dark:border-slate-800 flex flex-wrap gap-1.5 items-center justify-between">
                 <div className="flex flex-wrap gap-1">
                   {item.tags.slice(0, 2).map((t, idx) => {
                     const TagIcon = t.icon;
@@ -278,8 +278,8 @@ export const PresetSelector: React.FC<PresetSelectorProps> = ({
                     <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> Loaded
                   </span>
                 ) : (
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
-                    Load Preset <ArrowRight className="w-3 h-3 text-slate-400" />
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 group-hover:text-blue-700 dark:group-hover:text-blue-300 group-focus-visible:text-blue-700 dark:group-focus-visible:text-blue-300 transition-colors">
+                    Load Preset <ArrowRight className="w-3 h-3 text-slate-400 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors" />
                   </span>
                 )}
               </div>
