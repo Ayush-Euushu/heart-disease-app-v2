@@ -214,74 +214,78 @@ export const PresetSelector: React.FC<PresetSelectorProps> = ({
               whileHover={{ y: -4, scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => handleSelect(key, item.data)}
-              className={`group relative flex flex-col justify-between text-left p-4.5 rounded-2xl border transition-all duration-200 shadow-2xs hover:shadow-md cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
+              className={`group relative isolate flex flex-col justify-between text-left p-4.5 rounded-2xl border transition-all duration-200 shadow-2xs hover:shadow-md cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
                 isSelected ? item.activeBorder : item.gradientBg
               }`}
             >
-              {/* Corner soft glow */}
-              <div
-                className="absolute top-0 right-0 z-0 w-24 h-24 rounded-full blur-xl pointer-events-none opacity-60 dark:opacity-15"
-                style={{ backgroundColor: item.glowColor }}
-              />
-
-              <div className="relative z-10">
-                {/* Top badges bar */}
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold tracking-tight px-2.5 py-0.5 rounded-lg bg-white/95 dark:bg-slate-800/95 text-slate-800 dark:text-slate-200 shadow-2xs border border-slate-200/60 dark:border-slate-700/70">
-                    {item.demographic}
-                  </span>
-                  <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-lg ${item.badgeStyle}`}>
-                    {item.expectedBadge}
-                  </span>
-                </div>
-
-                {/* Title & Icon with Category Accent */}
-                <div className="flex items-center space-x-3 mb-2">
-                  <div className={`p-2 rounded-xl shadow-xs shrink-0 ${item.iconBg}`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className={`text-sm font-bold tracking-tight block ${item.textColor}`}>
-                      {item.title}
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-300 group-focus-visible:text-slate-700 dark:group-focus-visible:text-slate-300 uppercase tracking-wider transition-colors">
-                      Verified Benchmark
-                    </span>
-                  </div>
-                </div>
-
-                {/* Subtitle summary */}
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 group-hover:text-slate-800 dark:group-hover:text-slate-200 group-focus-visible:text-slate-800 dark:group-focus-visible:text-slate-200 leading-relaxed font-light mb-3.5 line-clamp-2 transition-colors">
-                  {item.subtitle}
-                </p>
+              {/* Background hover/glow layer strictly behind content */}
+              <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+                <div
+                  className="absolute top-0 right-0 w-24 h-24 rounded-full blur-xl opacity-60 dark:opacity-15 transition-opacity duration-200 group-hover:opacity-80 dark:group-hover:opacity-20"
+                  style={{ backgroundColor: item.glowColor }}
+                />
               </div>
 
-              {/* Biomarker pill tags with intuitive mini-icons */}
-              <div className="relative z-10 pt-3 border-t border-slate-200/50 dark:border-slate-800 flex flex-wrap gap-1.5 items-center justify-between">
-                <div className="flex flex-wrap gap-1">
-                  {item.tags.slice(0, 2).map((t, idx) => {
-                    const TagIcon = t.icon;
-                    return (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 shadow-2xs border border-slate-200/40 dark:border-slate-700/60"
-                      >
-                        <TagIcon className="w-2.5 h-2.5 text-blue-600 dark:text-blue-400" />
-                        {t.label}
+              <div className="relative z-10 w-full flex flex-col justify-between flex-1">
+                <div>
+                  {/* Top badges bar */}
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[11px] font-bold tracking-tight px-2.5 py-0.5 rounded-lg bg-white/95 dark:bg-slate-800/95 text-slate-800 dark:text-slate-200 shadow-2xs border border-slate-200/60 dark:border-slate-700/70">
+                      {item.demographic}
+                    </span>
+                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-lg ${item.badgeStyle}`}>
+                      {item.expectedBadge}
+                    </span>
+                  </div>
+
+                  {/* Title & Icon with Category Accent */}
+                  <div className="flex items-center space-x-3 mb-2">
+                    <div className={`p-2 rounded-xl shadow-xs shrink-0 ${item.iconBg}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className={`text-sm font-bold tracking-tight block ${item.textColor}`}>
+                        {item.title}
                       </span>
-                    );
-                  })}
+                      <span className="text-[10px] font-mono text-slate-500 dark:text-slate-300 group-hover:text-slate-700 dark:group-hover:text-slate-200 group-focus-visible:text-slate-700 dark:group-focus-visible:text-slate-200 uppercase tracking-wider transition-colors">
+                        Verified Benchmark
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Subtitle summary */}
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 group-hover:text-slate-800 dark:group-hover:text-slate-200 group-focus-visible:text-slate-800 dark:group-focus-visible:text-slate-200 leading-relaxed font-light mb-3.5 line-clamp-2 transition-colors">
+                    {item.subtitle}
+                  </p>
                 </div>
 
-                {isSelected ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-white dark:bg-slate-800 px-2.5 py-0.5 rounded-full shadow-xs border border-blue-200 dark:border-blue-800">
-                    <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> Loaded
-                  </span>
-                ) : (
-                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 group-hover:text-blue-700 dark:group-hover:text-blue-300 group-focus-visible:text-blue-700 dark:group-focus-visible:text-blue-300 transition-colors">
-                    Load Preset <ArrowRight className="w-3 h-3 text-slate-400 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors" />
-                  </span>
-                )}
+                {/* Biomarker pill tags with intuitive mini-icons */}
+                <div className="pt-3 border-t border-slate-200/50 dark:border-slate-800 flex flex-wrap gap-1.5 items-center justify-between">
+                  <div className="flex flex-wrap gap-1">
+                    {item.tags.slice(0, 2).map((t, idx) => {
+                      const TagIcon = t.icon;
+                      return (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 shadow-2xs border border-slate-200/40 dark:border-slate-700/60"
+                        >
+                          <TagIcon className="w-2.5 h-2.5 text-blue-600 dark:text-blue-400" />
+                          {t.label}
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  {isSelected ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-white dark:bg-slate-800 px-2.5 py-0.5 rounded-full shadow-xs border border-blue-200 dark:border-blue-800">
+                      <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> Loaded
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 group-hover:text-blue-700 dark:group-hover:text-slate-200 group-focus-visible:text-blue-700 dark:group-focus-visible:text-slate-200 transition-colors">
+                      Load Preset <ArrowRight className="w-3 h-3 text-slate-400 dark:text-slate-300 group-hover:text-blue-600 dark:group-hover:text-slate-200 transition-colors" />
+                    </span>
+                  )}
+                </div>
               </div>
             </motion.button>
           );
